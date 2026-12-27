@@ -5,7 +5,7 @@ const QR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
 const OUTSIDE = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
-  const c = await caches.open(KEPT); await c.addAll(SHELL);
+  const c = await caches.open(KEPT); await c.addAll(SHELL.map(f => new Request(new URL(f, self.registration.scope), { cache: 'reload' }))); // straight from the site, not the browser's saved files
   try { await c.add(new Request(QR, { mode: 'cors' })); } catch {} // the QR reader is nice to have
   await self.skipWaiting();
 })()));

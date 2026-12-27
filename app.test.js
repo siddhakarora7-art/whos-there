@@ -8,16 +8,16 @@ const manifest = () => JSON.parse(read('manifest.webmanifest'));
 
 // a small stand-in for the browser's service worker world
 function worker({ online = true } = {}) {
-  const on = {}, stores = {}, asked = [];
+  const on = {}, stores = {}, asked = [], saved = [];
   const key = r => new URL(typeof r === 'string' ? r : r.url, 'https://x.test/whos-there/').href.split('?')[0];
-  const store = n => { const m = stores[n] ||= new Map(); return { put: async (r, v) => { m.set(key(r), v); }, match: async r => m.get(key(r))?.clone(), delete: async r => m.delete(key(r)), addAll: async rs => { for (const r of rs) m.set(key(r), new Response('kept ' + r)); }, add: async r => { m.set(key(r), new Response('kept')); } }; };
+  const store = n => { const m = stores[n] ||= new Map(); return { put: async (r, v) => { m.set(key(r), v); }, match: async r => m.get(key(r))?.clone(), delete: async r => m.delete(key(r)), addAll: async rs => { for (const r of rs) saved.push(r.cache), m.set(key(r), new Response('kept ' + r)); }, add: async r => { m.set(key(r), new Response('kept')); } }; };
   const self = { addEventListener: (n, f) => { on[n] = f; }, skipWaiting: async () => {}, clients: { claim: async () => {} }, registration: { scope: 'https://x.test/whos-there/' }, location: new URL('https://x.test/whos-there/sw.js') };
   const ctx = { self, URL, Response, Request, FormData, Promise, setTimeout, clearTimeout, console, AbortSignal,
     caches: { open: async n => store(n), keys: async () => Object.keys(stores), delete: async n => delete stores[n], match: async r => { for (const n in stores) { const h = stores[n].get(key(r)); if (h) return h.clone(); } } },
     fetch: async r => { asked.push(key(r)); if (!online) throw new Error('offline'); return new Response('fresh'); } };
   vm.runInNewContext(read('sw.js').toString(), ctx);
   const fire = async (name, extra = {}) => { let p, answered; on[name]({ ...extra, waitUntil: x => { p = x; }, respondWith: x => { answered = true; p = x; } }); return { value: await p, answered }; };
-  return { fire, stores, asked };
+  return { fire, stores, asked, saved };
 }
 const get = (path, mode = 'no-cors') => ({ request: { method: 'GET', url: 'https://x.test/whos-there/' + path, mode } });
 
@@ -28,6 +28,9 @@ test('everything the page needs is kept for offline use, and exists', async () =
   assert.ok(needs.length >= 7);
   for (const n of needs) assert.ok(kept.includes(n), `${n} isn’t kept`);
   for (const k of kept) assert.ok(fs.existsSync(`${__dirname}/${k}`), `${k} is missing`);
+});
+test('the offline copy skips the browser’s saved files, which can be older than the site', async () => {
+  const w = worker(); await w.fire('install'); assert.ok(w.saved.length); assert.ok(w.saved.every(c => c === 'reload'), String(w.saved));
 });
 test('online, people always get the newest version', async () => {
   const w = worker(); await w.fire('install'); assert.equal(await (await w.fire('fetch', get('engine.js'))).value.text(), 'fresh');
