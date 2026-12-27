@@ -1,5 +1,5 @@
 {
-const { local, TYPES, EXAMPLES, DEVICES, LOCKS, PLANS, CALLS, COUNTRIES, PRACTICE, deal } = Content;
+const { local, TYPES, EXAMPLES, DEVICES, LOCKS, PLANS, CALLS, COUNTRIES, PRACTICE, deal, installWords } = Content;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const VIEWS = ['check', 'locks', 'practice', 'help', 'call'];
@@ -10,7 +10,7 @@ const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 
 // ---------- what we remember (this browser only, apart from the locks, which can follow the account) ----------
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const guessDevice = () => /iPhone|iPad/.test(navigator.userAgent) ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : /Mac/.test(navigator.userAgent) ? 'mac' : 'windows';
+const guessDevice = () => /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : /Mac/.test(navigator.userAgent) ? 'mac' : 'windows';
 const guessCountry = () => {
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
   if (/Calcutta|Kolkata/.test(tz)) return 'in';
@@ -117,7 +117,7 @@ function viewCheck() {
     <div id="note" role="status">${noteHtml()}</div>
     <p class="small">${S.always && sample ? 'The first check happens on this device. If it isn’t clearly a scam, the message then goes to Claude, as you chose.' : 'The check happens on this device. Nothing is sent or saved. It can miss scams, so trust your doubts too.'}</p>
     <div class="chips"><span>Or try one:</span>${EXAMPLES.map((x, i) => `<button data-act="example" data-i="${i}">${esc(local(x.name, S.country))}</button>`).join('')}</div>
-    <div class="aside"><p>Already tapped, paid or replied?</p><a class="btn sos" href="#help">Get help now</a></div>`;
+    <div class="aside"><p>Already tapped, paid or replied?</p><a class="btn sos" href="#help">Get help now</a></div><div id="install">${installHtml()}</div>`;
 
   const [title, lead] = verdictWords(), wolfish = r.verdict === 'wolf', t = TYPES[r.type] || TYPES.generic;
   const pieces = Engine.marks(S.text, r.findings).map(p => p.ids.length ? `<mark data-ids="${p.ids.join(' ')}">${esc(p.text)}</mark>` : esc(p.text)).join('');
@@ -135,6 +135,30 @@ function viewCheck() {
     ${wolfish ? `<h2>What to do now</h2><ol class="todo">${[...t.next, country().reportMsg].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
     <div class="row">${wolfish ? '<a class="btn sos" href="#help">I already tapped, paid or replied</a>' : ''}${wolfish ? '<button class="btn" data-act="warn">Copy a warning for family</button>' : '<a class="btn" href="#help">I already tapped, paid or replied</a>'}${decided() === 'clear' ? '' : ringFriend()}</div>
     ${wolfish ? ai : ''}`;
+}
+
+// ---------- on the home screen: only on the website, since Claude keeps its own copy ----------
+const onWeb = !window.claude && 'serviceWorker' in navigator;
+let askInstall = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function installHtml() {
+  const w = installWords({ installed, inClaude: !onWeb, canAsk: !!askInstall, device: guessDevice() });
+  return w ? `<section class="box"><h2>Keep it on your ${/iphone|android/.test(guessDevice()) ? 'phone' : 'computer'}</h2><p>${w.text}</p>${w.button ? `<button class="btn go" data-act="install">${w.button}</button>` : ''}</section>` : '';
+}
+const paintInstall = () => { const el = $('#install'); if (el) el.innerHTML = installHtml(); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; paintInstall(); });
+addEventListener('appinstalled', () => { askInstall = null; installed = true; paintInstall(); toast('Installed. Look for the wolf.'); });
+if (onWeb) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// a message or picture shared from another app: read it once, then delete it
+async function collect() {
+  history.replaceState(null, '', '#check');
+  try {
+    const box = await caches.open('shared'), text = await (await box.match('shared-text'))?.text(), pic = await (await box.match('shared-picture'))?.blob();
+    await Promise.all([box.delete('shared-text'), box.delete('shared-picture')]);
+    if (pic) return picture(new File([pic], 'shared', { type: pic.type }));
+    if (text) return check(text);
+  } catch {}
+  S.note = 'That didn’t come through. Copy the message and paste it above.'; render();
 }
 
 function noteHtml() {
@@ -316,7 +340,7 @@ function render(jump) {
   else { const g = S.game, c = g.at < g.order.length && PRACTICE[g.order[g.at]]; g.answered ? scene(c.wolf ? 'wolf' : 'clear', c.wolf || '') : scene(c ? 'fog' : 'dog'); }
   if (jump) { scrollTo(0, 0); $('#panel h1')?.focus({ preventScroll: true }); }
 }
-const go = v => { S.view = VIEWS.includes(v) ? v : 'check'; S.openStep = null; if (S.view === 'call') { S.call = null; S.hung = false; } render(true); };
+const go = v => { S.view = VIEWS.includes(v) ? v : 'check'; S.openStep = null; if (S.view === 'call') { S.call = null; S.hung = false; } render(true); if (v === 'shared') collect(); };
 addEventListener('hashchange', () => go(location.hash.slice(1)));
 small.addEventListener('change', () => render());
 
@@ -325,6 +349,7 @@ const ACT = {
   again: () => { S.text = ''; S.result = S.qr = S.image = S.ai = null; S.note = S.aiErr = ''; render(true); $('#msg').focus({ preventScroll: true }); },
   ask: d => { S.ask[d.i] = !!d.v; document.querySelectorAll(`[data-act=ask][data-i="${d.i}"]`).forEach(b => b.setAttribute('aria-pressed', !!b.dataset.v === !!d.v)); $('#askout').textContent = askOut(); repaint(); },
   ai: askClaude,
+  install: async () => { const p = askInstall; askInstall = null; await p?.prompt(); paintInstall(); },
   warn: () => { const t = TYPES[S.result.type]; copy(`Heads up: I got a message pretending to be from ${t.short}. It’s a scam. If you get one like it, don’t tap the link, reply or pay. ${t.next[1]}`, 'Warning copied. Paste it into your family chat.'); },
   device: d => { S.device = d.v; save(); render(); },
   fit: d => {

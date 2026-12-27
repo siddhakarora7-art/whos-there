@@ -1,5 +1,7 @@
 # Who’s There?
 
+**Open it: https://siddhakarora7-art.github.io/whos-there/**
+
 A friendly guide to spotting scams, for people who don’t think about security for a living.
 
 Your phone is a front door, and every message is someone knocking. Paste a message and look through the peephole: a wolf in disguise, a stranger who wants something, fog when it can’t tell, or a sheep.
@@ -9,6 +11,13 @@ Your phone is a front door, and every message is someone knocking. Paste a messa
 - **Lock up** your phone or computer in eight short steps. Each one adds a lock to your door.
 - **Get help** if you’ve already tapped, paid or shared something, one calm step at a time.
 - **Practice** with made-up knocks.
+
+## Put it on your phone
+
+- **iPhone:** open the link in Safari, tap Share, then “Add to Home Screen”.
+- **Android:** open the link in Chrome and tap “Install the app” at the bottom of the page. After that you can send it a message from another app’s Share menu.
+
+Once installed it also opens with no signal.
 
 ## Good to know
 
@@ -31,4 +40,4 @@ Run the tests with Node:
 node --test
 ```
 
-`engine.js` does the checking, `content.js` holds the advice and helplines, `art.js` draws the door and its visitors, and `app.js` runs the screens. When it runs inside Claude as an artifact, it can also ask Claude for a second opinion.
+`engine.js` does the checking, `content.js` holds the advice and helplines, `art.js` draws the door and its visitors, `app.js` runs the screens, and `sw.js` keeps it working offline. When it runs inside Claude as an artifact, it can also ask Claude for a second opinion.
