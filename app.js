@@ -49,7 +49,7 @@ function scene(kind, type = '', { ghosts = false, open = true } = {}) {
   $('#door').setAttribute('viewBox', small.matches && !ghosts ? '-20 154 480 272' : small.matches ? '0 14 440 650' : '0 14 440 646');
   $('#door').setAttribute('preserveAspectRatio', small.matches && !ghosts ? 'xMidYMid slice' : 'xMidYMax meet');
   $('#who').textContent = !open ? 'A blue front door. ' + LOCKS.filter(l => fitted(l.id)).length + ' of 8 locks fitted.'
-    : { wolf: 'Through the peephole: ' + (TYPES[type] || TYPES.generic).wolf.replace('It’s ', ''), fog: 'Through the peephole: a shape in the fog', stranger: 'Through the peephole: a stranger, hidden behind a big box', phone: 'Through the peephole: a ringing telephone', clear: 'Through the peephole: a friendly sheep', dog: 'Through the peephole: a sheepdog, here to help' }[kind];
+    : { wolf: (S.view !== 'check' || S.result ? 'Through the peephole: ' : 'An example of who might be knocking: ') + (TYPES[type] || TYPES.generic).wolf.replace('It’s ', ''), fog: 'Through the peephole: a shape in the fog', stranger: 'Through the peephole: a stranger, hidden behind a big box', phone: 'Through the peephole: a ringing telephone', clear: 'Through the peephole: a friendly sheep', dog: 'Through the peephole: a sheepdog, here to help' }[kind];
   document.querySelectorAll('.hw').forEach(g => g.classList.toggle('on', fitted(g.dataset.hw)));
   clearTimeout(swap);
   if (!open) { el.classList.remove('open'); shown = ''; return; }

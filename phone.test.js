@@ -56,3 +56,5 @@ test('slashes misread as the letter l are put right in links', () => {
 test('words and links that really have an l are left alone', () => {
   for (const t of ['See https://www.example.com/hello', 'Call me at 5: lunch is on', 'https://hello.london/tickets', 'See https://shop.example/toplist']) assert.equal(fromPicture(t), t);
 });
+test('on the start screen, the picture is described as an example, not a result', () => assert.match(read('app.js'), /S\.view !== 'check' \|\| S\.result \? 'Through the peephole: ' : 'An example of who might be knocking: '/));
+test('moving to a new screen doesn’t draw a box around its heading', () => assert.match(read('style.css'), /h1:focus-visible\{outline:0\}/));

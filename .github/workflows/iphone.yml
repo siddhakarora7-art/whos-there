@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: iphone-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   iphone:
@@ -27,6 +27,7 @@ jobs:
           wait
           xcrun simctl bootstatus "$id" -b
           xcrun simctl addmedia "$id" test-files/parcel.jpg
+          xcrun simctl launch "$id" com.apple.mobileslideshow || true # its first start is slow, so get that over with
           xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
       - name: Use it like a person would
         run: xcodebuild test-without-building -project ios/WhosThere.xcodeproj -scheme WhosThere -destination "id=$PHONE" -derivedDataPath build -resultBundlePath result.xcresult
