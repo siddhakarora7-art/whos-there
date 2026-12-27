@@ -3,7 +3,7 @@ name: Phone apps
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'privacy.html']
+    paths-ignore: ['**.md', 'store/**', 'store.test.js']
   workflow_dispatch:
 permissions:
   contents: read

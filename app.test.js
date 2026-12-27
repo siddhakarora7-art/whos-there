@@ -40,6 +40,13 @@ test('offline, the kept copy opens', async () => {
   assert.match(await (await w.fire('fetch', get('engine.js'))).value.text(), /^kept/);
   assert.match(await (await w.fire('fetch', get('?x=1', 'navigate'))).value.text(), /^kept/);
 });
+test('visiting the privacy page doesn’t replace the start page offline', async () => {
+  const w = worker(); await w.fire('install'); await w.fire('fetch', get('privacy.html', 'navigate'));
+  assert.match(await w.stores['app-v3'].get('https://x.test/whos-there/').text(), /^kept/); assert.equal(await w.stores['app-v3'].get('https://x.test/whos-there/privacy.html').text(), 'fresh');
+});
+test('the start page is refreshed however it’s opened', async () => {
+  for (const at of ['', 'index.html', '?v=2']) { const w = worker(); await w.fire('install'); await w.fire('fetch', get(at, 'navigate')); assert.equal(await w.stores['app-v3'].get('https://x.test/whos-there/').text(), 'fresh', at); }
+});
 test('a shared message never leaves the phone', async () => {
   const w = worker(), form = new FormData(); form.set('title', 'Chat'); form.set('text', 'Your parcel is held'); form.set('url', 'https://bad.top/pay');
   const before = w.asked.length, { value, answered } = await w.fire('fetch', { request: { method: 'POST', url: 'https://x.test/whos-there/share', mode: 'navigate', formData: async () => form } });

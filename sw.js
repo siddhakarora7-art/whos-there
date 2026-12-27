@@ -1,6 +1,6 @@
 // Keeps the app working without a connection, and receives messages shared from other apps without sending them anywhere.
-const KEPT = 'app-v2';
-const SHELL = ['./', 'style.css', 'engine.js', 'content.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'vendor/jsQR.js',
+const KEPT = 'app-v3';
+const SHELL = ['./', 'style.css', 'engine.js', 'content.js', 'art.js', 'app.js', 'privacy.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'vendor/jsQR.js',
   'fonts/gabarito-latin-wght-normal.woff2', 'fonts/gabarito-latin-ext-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -23,11 +23,12 @@ self.addEventListener('fetch', e => {
 // the newest version if we're online, the kept one if not: old scam rules are better than none
 async function newest(r) {
   const c = await caches.open(KEPT), page = r.mode === 'navigate';
+  const at = page && /\/(index\.html)?$/.test(new URL(r.url).pathname) ? './' : r; // however the start page is opened, keep one copy
   try {
     const res = await fetch(page ? r.url : r, { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
-    if (res.ok) await c.put(page ? './' : r, res.clone());
+    if (res.ok) await c.put(at, res.clone());
     return res;
-  } catch { return await c.match(page ? './' : r) || Response.error(); }
+  } catch { return await c.match(at) || (page && await c.match('./')) || Response.error(); }
 }
 
 // a message shared from another app waits here for a moment; the page reads it once and deletes it

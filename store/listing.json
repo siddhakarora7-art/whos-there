@@ -1,0 +1,18 @@
+{
+  "name": "Who’s There? Scam Check",
+  "appStore": {
+    "subtitle": "Look before you open the door",
+    "promotionalText": "Got a message you’re not sure about? Share it or a screenshot, and see who’s really knocking.",
+    "keywords": "fraud,phishing,spam,fake,text,message,link,sms,safety,security,elderly,parents,bank,parcel,qr,call",
+    "category": "Utilities"
+  },
+  "googlePlay": {
+    "shortDescription": "Not sure about a message, a link or a caller? See who’s really knocking.",
+    "category": "Tools"
+  },
+  "description": "Your phone is a front door, and every message is someone knocking. Who’s There? helps you look through the peephole first.\n\nCHECK A MESSAGE\nPaste a message, email or link, or add a screenshot or QR code. You’ll see which words gave it away, who really owns the link and what to do next. You can also send something straight from another app’s Share menu.\n\nON A CALL RIGHT NOW?\nTap what the caller wants from you. You’ll get the words to say so you can hang up, and what to do afterwards.\n\nLOCK UP\nEight short steps make your phone and accounts harder to break into. Each one adds a real lock to your door.\n\nGET HELP\nAlready tapped, paid or shared a code? Follow a calm plan, one step at a time, with helplines for the US, UK, India, Canada and Australia.\n\nPRACTICE\nWould you open the door? Try it with made-up messages.\n\nPRIVATE BY DESIGN\nEverything is checked on your phone. The app has no accounts, no adverts and no tracking, and it doesn’t connect to the internet.\n\nGOOD TO KNOW\nWho’s There? can miss scams, and it never tells you a message is safe. It works best in English. If you’re unsure, contact the sender using details you already had. It isn’t run by, or connected to, any bank, police force or government.",
+  "privacyPolicy": "https://siddhakarora7-art.github.io/whos-there/privacy.html",
+  "support": "https://github.com/siddhakarora7-art/whos-there/issues",
+  "website": "https://siddhakarora7-art.github.io/whos-there/",
+  "notesForReviewers": "No account is needed. To try it: tap “Parcel text” on the first screen. To try the Share menu: open any photo or screenshot of a message, tap Share, then Who’s There?. The app works fully offline. Text in screenshots is read on the device, and the app makes no network requests. All sample messages and company names in it are made up. Helplines are public numbers, opened in the phone’s own dialler."
+}

@@ -44,3 +44,6 @@ test('letters misread as Russian or Greek twins are put right, since a picture c
 });
 test('a message really in Russian is left alone', () => assert.equal(fromPicture('Ваш счёт заблокирован, срочно\nпозвоните нам'), 'Ваш счёт заблокирован, срочно позвоните нам'));
 test('the page says where things are kept, wherever it runs', () => assert.doesNotMatch(read('app.js'), /[Kk]ept in this browser|[Ss]aved in this browser/));
+test('the privacy page is one tap away, and one tap back', () => {
+  assert.match(read('app.js'), /href="privacy\.html"/); assert.ok(files().includes('privacy.html')); assert.match(read('privacy.html'), /class="name" href="index\.html"/);
+});

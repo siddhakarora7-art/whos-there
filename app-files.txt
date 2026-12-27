@@ -1,4 +1,5 @@
 index.html
+privacy.html
 style.css
 engine.js
 content.js

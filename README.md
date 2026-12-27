@@ -40,4 +40,8 @@ Run the tests with Node:
 node --test
 ```
 
-`engine.js` does the checking, `content.js` holds the advice and helplines, `art.js` draws the door and its visitors, `app.js` runs the screens, and `sw.js` keeps it working offline. When it runs inside Claude as an artifact, it can also ask Claude for a second opinion.
+`engine.js` does the checking, `content.js` holds the advice and helplines, `art.js` draws the door and its visitors, `app.js` runs the screens, and `sw.js` keeps it working offline.
+
+## The phone apps
+
+`ios` and `android` hold small native apps that carry this same page inside them, listed in `app-files.txt`. They add what a website can’t do: reading the words in a screenshot on the phone, and checking a message from the Share menu. They never go online. GitHub builds and tests both on every change. [store/GUIDE.md](store/GUIDE.md) explains how to put them in the stores. When it runs inside Claude as an artifact, it can also ask Claude for a second opinion.

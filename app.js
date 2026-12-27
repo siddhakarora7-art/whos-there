@@ -117,7 +117,7 @@ function viewCheck() {
     <textarea id="msg" placeholder="${local('For example: “Your parcel is on hold, pay £1.99…”', S.country)}">${esc(S.text)}</textarea>
     <div class="row"><button class="btn go" type="submit">See who’s there</button><label class="btn" for="pic">Add a photo or QR code<input type="file" id="pic" accept="image/*"></label></div></form>
     <div id="note" role="status">${noteHtml()}</div>
-    <p class="small">${S.always && sample ? 'The first check happens on this device. If it isn’t clearly a scam, the message then goes to Claude, as you chose.' : 'The check happens on this device. Nothing is sent or saved. It can miss scams, so trust your doubts too.'}</p>
+    <p class="small">${S.always && sample ? 'The first check happens on this device. If it isn’t clearly a scam, the message then goes to Claude, as you chose.' : 'The check happens on this device. Nothing is sent or saved. It can miss scams, so trust your doubts too.'} ${window.claude ? '' : '<a href="privacy.html">Privacy</a>'}</p>
     <div class="chips"><span>Or try one:</span>${EXAMPLES.map((x, i) => `<button data-act="example" data-i="${i}">${esc(local(x.name, S.country))}</button>`).join('')}</div>
     <div class="aside"><p>Already tapped, paid or replied?</p><a class="btn sos" href="#help">Get help now</a></div><div id="install">${installHtml()}</div>`;
 
