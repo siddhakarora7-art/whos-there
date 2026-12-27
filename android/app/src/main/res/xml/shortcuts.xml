@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="call" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/on_a_call">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.siddhakarora7art.whosthere" android:targetClass="io.github.siddhakarora7art.whosthere.MainActivity">
+            <extra android:name="screen" android:value="call" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="help" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/get_help">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.siddhakarora7art.whosthere" android:targetClass="io.github.siddhakarora7art.whosthere.MainActivity">
+            <extra android:name="screen" android:value="help" />
+        </intent>
+    </shortcut>
+</shortcuts>

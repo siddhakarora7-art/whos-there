@@ -1,2 +1,9 @@
 .DS_Store
 node_modules/
+xcuserdata/
+.gradle/
+build/
+local.properties
+.idea/
+*.p12
+*.xcresult

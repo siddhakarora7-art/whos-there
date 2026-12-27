@@ -555,6 +555,22 @@
     return { kind: 'text', says: 'This code holds plain text.' };
   }
 
-  const api = { owner, dissect, findLinks, analyse, decide, marks, readQr };
+  // words read off a screenshot arrive as short lines: join them, mend a link split over two, drop the clock and battery
+  function fromPicture(words) {
+    let out = '';
+    for (const raw of String(words || '').split('\n')) {
+      const line = raw.trim();
+      if (!line || /^(?:\d{1,2}[:.]\d{2}(?: ?[ap]\.?m\.?)?|\d{1,3} ?%|[2-5]G\+?|LTE)$/i.test(line)) continue;
+      const link = /(?:https?:\/\/|www\.)\S*$/i.exec(out)?.[0], next = line.split(/\s/)[0];
+      const split = link && (/[-./_=&?%]$/.test(link) || /^[\w-]+(?:\.[a-z]{2,}|\/)/i.test(next));
+      out += (out && !split ? ' ' : '') + line;
+    }
+    // in mostly Latin text, a stray А or С is the reader's guess, not the sender's trick
+    const twins = 'АВЕКМНОРСТХУаеорсухіѕјΑΒΕΖΗΙΚΜΝΟΡΤΥΧο', latin = 'ABEKMHOPCTXYaeopcyxisjABEZHIKMNOPTYXo';
+    const count = re => (out.match(re) || []).length;
+    return count(/[a-z]/gi) > 2 * count(/[\u0370-\u04ff]/g) ? out.replace(/[\u0370-\u04ff]/g, c => latin[twins.indexOf(c)] || c) : out;
+  }
+
+  const api = { owner, dissect, findLinks, analyse, decide, marks, readQr, fromPicture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

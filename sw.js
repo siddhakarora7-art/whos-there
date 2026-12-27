@@ -1,12 +1,10 @@
 // Keeps the app working without a connection, and receives messages shared from other apps without sending them anywhere.
-const KEPT = 'app-v1';
-const SHELL = ['./', 'style.css', 'engine.js', 'content.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
-const QR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
-const OUTSIDE = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
+const KEPT = 'app-v2';
+const SHELL = ['./', 'style.css', 'engine.js', 'content.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'vendor/jsQR.js',
+  'fonts/gabarito-latin-wght-normal.woff2', 'fonts/gabarito-latin-ext-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(KEPT); await c.addAll(SHELL.map(f => new Request(new URL(f, self.registration.scope), { cache: 'reload' }))); // straight from the site, not the browser's saved files
-  try { await c.add(new Request(QR, { mode: 'cors' })); } catch {} // the QR reader is nice to have
   await self.skipWaiting();
 })()));
 
@@ -20,7 +18,6 @@ self.addEventListener('fetch', e => {
   if (r.method === 'POST' && ours && u.pathname.endsWith('/share')) return e.respondWith(receive(r));
   if (r.method !== 'GET') return;
   if (ours) return e.respondWith(newest(r));
-  if (OUTSIDE.includes(u.hostname)) return e.respondWith(kept(r));
 });
 
 // the newest version if we're online, the kept one if not: old scam rules are better than none
@@ -31,11 +28,6 @@ async function newest(r) {
     if (res.ok) await c.put(page ? './' : r, res.clone());
     return res;
   } catch { return await c.match(page ? './' : r) || Response.error(); }
-}
-async function kept(r) {
-  const had = await caches.match(r); if (had) return had;
-  const res = await fetch(r); if (res.ok || res.type === 'opaque') (await caches.open(KEPT)).put(r, res.clone());
-  return res;
 }
 
 // a message shared from another app waits here for a moment; the page reads it once and deletes it

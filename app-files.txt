@@ -1,0 +1,16 @@
+index.html
+style.css
+engine.js
+content.js
+art.js
+app.js
+icon-180.png
+icon-192.png
+vendor/jsQR.js
+vendor/jsQR-LICENSE.txt
+fonts/Atkinson-Hyperlegible-Next-LICENSE.txt
+fonts/Gabarito-LICENSE.txt
+fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2
+fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2
+fonts/gabarito-latin-ext-wght-normal.woff2
+fonts/gabarito-latin-wght-normal.woff2

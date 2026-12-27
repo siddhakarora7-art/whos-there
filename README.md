@@ -23,7 +23,7 @@ Once installed it also opens with no signal.
 
 - It can miss scams, and it never says a message is safe. If in doubt, contact the sender using details you already had.
 - It reads English. For anything else it says it can’t tell, rather than guessing.
-- Messages are checked on your own device and aren’t sent anywhere. Your progress, notes and trusted contact stay in your browser. The page loads its fonts from Google Fonts and its QR reader from jsDelivr.
+- Messages are checked on your own device and aren’t sent anywhere. Your progress, notes and trusted contact stay in your browser. The page doesn’t load anything from other companies.
 - It isn’t run by, or connected to, any bank, police force or company.
 
 ## Running it

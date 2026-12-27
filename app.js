@@ -2,6 +2,8 @@
 const { local, TYPES, EXAMPLES, DEVICES, LOCKS, PLANS, CALLS, COUNTRIES, PRACTICE, deal, installWords } = Content;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const phone = window.phone; // the iPhone and Android apps put this here; a browser has none
+const HERE = phone ? 'on this phone' : 'in this browser';
 const VIEWS = ['check', 'locks', 'practice', 'help', 'call'];
 const KEY = 'whos-there';
 const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.8a12 12 0 0 0 5.7 5.7L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/></svg>';
@@ -20,7 +22,7 @@ const guessCountry = () => {
   return { US: 'us', CA: 'ca', GB: 'uk', IN: 'in', AU: 'au' }[r] || 'xx';
 };
 const S = {
-  view: 'check', text: '', result: null, qr: null, image: null, note: '', ask: {}, ai: null, aiBusy: false, aiErr: '',
+  view: 'check', text: '', result: null, qr: null, read: false, image: null, note: '', ask: {}, ai: null, aiBusy: false, aiErr: '',
   device: DEVICES[saved.device] ? saved.device : guessDevice(), country: COUNTRIES[saved.country] ? saved.country : guessCountry(),
   done: saved.done || {}, openLock: null, plan: PLANS.some(p => p.id === saved.plan?.id) ? saved.plan : null, openStep: null, game: null, always: !!saved.always, call: null, hung: false, friend: saved.friend?.tel ? saved.friend : null, friendErr: ''
 };
@@ -30,7 +32,7 @@ const fitted = id => !!S.done[id]?.on;
 let toastTimer;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('up'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('up'), 2600); }
 async function copy(text, said) {
-  try { await navigator.clipboard.writeText(text); toast(said); }
+  try { await (phone?.copy ? phone.copy(text) : navigator.clipboard.writeText(text)); toast(said); }
   catch {
     let t = $('#copybox'); if (!t) { t = document.createElement('textarea'); t.id = 'copybox'; t.readOnly = true; t.setAttribute('aria-label', 'Text to copy'); $('#panel').append(t); }
     t.value = text; t.focus(); t.select(); toast('Couldn’t copy for you. It’s selected below, so copy it from there.');
@@ -62,8 +64,8 @@ function scene(kind, type = '', { ghosts = false, open = true } = {}) {
 const country = () => COUNTRIES[S.country];
 const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => country()[k] || '');
 
-function check(text, qr = null) {
-  S.text = text; S.qr = qr; S.result = Engine.analyse(text); S.ask = {}; S.ai = null; S.aiErr = ''; S.note = ''; if (!qr) S.image = null;
+function check(text, qr = null, read = false) {
+  S.text = text; S.qr = qr; S.read = read; S.result = Engine.analyse(text); S.ask = {}; S.ai = null; S.aiErr = ''; S.note = ''; if (!qr) S.image = null;
   if (S.result.verdict === 'empty') { S.result = null; S.note = 'Paste a message or a link first, then try again.'; return render(); }
   if (qr && (qr.kind === 'payment' || qr.kind === 'login') && S.result.verdict !== 'wolf') S.result.verdict = 'fog';
   render(true);
@@ -124,24 +126,24 @@ function viewCheck() {
   const links = r.links.slice(0, 3);
   const questions = `<section class="box"><h2>Three things only you know</h2>${QUESTIONS.map((q, i) => `<div class="ask"><span id="q${i}">${q}</span><div role="group" aria-labelledby="q${i}">${[['Yes', true], ['No', false]].map(([w, v]) => `<button data-act="ask" data-i="${i}" data-v="${v ? 1 : ''}" aria-pressed="${answer(i) === v}">${w}</button>`).join('')}</div></div>`).join('')}<p class="out" id="askout" role="status">${askOut()}</p></section>`;
   const ai = '<div id="ai"></div>';
-  return `<button class="text" data-act="again">Check something else</button>
+  return `<button class="text again" data-act="again">Check something else</button>
     <h1 tabindex="-1">${esc(title)}</h1><p class="lead">${esc(lead)}</p>
     ${S.qr && wolfish ? `<p>${esc(S.qr.says)}</p>` : ''}
     ${wolfish ? '' : ai + questions}
-    <div class="letter">${S.qr ? '<span class="from">What the code contains</span>' : ''}${pieces}</div>
+    <div class="letter">${S.qr || S.read ? `<span class="from">${S.qr ? 'What the code contains' : 'The words in your picture'}</span>` : ''}${pieces}</div>
     ${r.findings.length ? `<h2>${wolfish ? 'What gave it away' : 'Worth noticing'}</h2><ul class="tells">${r.findings.map(f => `<li data-id="${f.id}"><b>${esc(f.title)}</b><p>${esc(f.why)}</p></li>`).join('')}</ul>` : ''}
     ${links.length ? `<h2>Where the link really goes</h2>${links.map(l => `<p class="anatomy">${esc(l.scheme + l.trick + l.before)}<strong>${esc(l.owner)}</strong>${esc(l.after.length > 60 ? l.after.slice(0, 60) + '…' : l.after)}</p>`).join('')}<p>The highlighted part is who owns the site. It’s always the last piece before the first single slash. Everything else can be made up.</p>` : ''}
     ${r.good.length && (links.length || !wolfish) ? `${links.length ? '' : '<h2>A good sign</h2>'}${r.good.map(g => `<p>${esc(g)}</p>`).join('')}` : ''}
     ${wolfish ? `<h2>What to do now</h2><ol class="todo">${[...t.next, country().reportMsg].map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
-    <div class="row">${wolfish ? '<a class="btn sos" href="#help">I already tapped, paid or replied</a>' : ''}${wolfish ? '<button class="btn" data-act="warn">Copy a warning for family</button>' : '<a class="btn" href="#help">I already tapped, paid or replied</a>'}${decided() === 'clear' ? '' : ringFriend()}</div>
+    ${phone?.sharing ? '<p>Already tapped, paid or replied? Open the Who’s There? app and choose Get help.</p>' : `<div class="row">${wolfish ? '<a class="btn sos" href="#help">I already tapped, paid or replied</a>' : ''}${wolfish ? '<button class="btn" data-act="warn">Copy a warning for family</button>' : '<a class="btn" href="#help">I already tapped, paid or replied</a>'}${decided() === 'clear' ? '' : ringFriend()}</div>`}
     ${wolfish ? ai : ''}`;
 }
 
 // ---------- on the home screen: only on the website, since Claude keeps its own copy ----------
-const onWeb = !window.claude && 'serviceWorker' in navigator;
+const onWeb = !window.claude && !phone && 'serviceWorker' in navigator;
 let askInstall = null, ready = false, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function installHtml() {
-  const w = installWords({ installed, inClaude: !onWeb, canAsk: !!askInstall, ready, device: guessDevice() });
+  const w = installWords({ installed, inClaude: !!window.claude || !('serviceWorker' in navigator), inApp: !!phone, canAsk: !!askInstall, ready, device: guessDevice() });
   return w ? `<section class="box"><h2>Keep it on your ${/iphone|android/.test(guessDevice()) ? 'phone' : 'computer'}</h2><p>${w.text}</p>${w.button ? `<button class="btn go" data-act="install">${w.button}</button>` : ''}</section>` : '';
 }
 const paintInstall = () => { const el = $('#install'); if (el) el.innerHTML = installHtml(); };
@@ -160,6 +162,14 @@ async function collect() {
   } catch {}
   S.note = 'That didn’t come through. Copy the message and paste it above.'; render();
 }
+
+// the same, for the iPhone and Android apps, which hand the message straight to the page
+window.receive = ({ text, picture: pic }) => {
+  history.replaceState(null, '', '#check'); S.view = 'check';
+  if (pic) return picture(new File([Uint8Array.from(atob(pic), c => c.charCodeAt(0))], 'shared', { type: 'image/jpeg' }));
+  check(text || '');
+};
+if (phone?.sharing) document.documentElement.classList.add('sharing');
 
 function noteHtml() {
   if (S.aiBusy) return '<p class="out">Claude is reading the picture…</p>';
@@ -225,7 +235,8 @@ const lens = () => { // who stands behind the glass, given everything known so f
 
 // ---------- pictures and QR codes, read on the device ----------
 let qrLib;
-const loadQr = () => qrLib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.crossOrigin = 'anonymous'; s.integrity = 'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx'; s.onload = ok; s.onerror = () => { qrLib = null; no(new Error('offline')); }; document.head.append(s); });
+const loadQr = () => qrLib ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/jsQR.js'; s.onload = ok; s.onerror = () => { qrLib = null; no(new Error('offline')); }; document.head.append(s); });
+const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 async function picture(file) {
   if (!file || !file.type.startsWith('image/')) { S.note = 'That isn’t a picture. Choose a photo or a screenshot.'; return render(); }
   S.note = 'Looking at the picture…'; S.image = null; S.result = null; S.aiErr = ''; paintAi(); if ($('#note')) $('#note').innerHTML = noteHtml();
@@ -239,8 +250,13 @@ async function picture(file) {
       hit = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (hit?.data) break;
     }
     if (hit?.data) return check(hit.data, Engine.readQr(hit.data));
-    const k = Math.min(1, 1500 / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); x.drawImage(bmp, 0, 0, c.width, c.height);
-    S.image = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); S.note = '';
+    const k = Math.min(1, (phone?.read ? 2800 : 1500) / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); x.drawImage(bmp, 0, 0, c.width, c.height);
+    const jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); S.note = '';
+    if (phone?.read) { // the phone reads the words itself, so the picture never leaves it
+      const words = Engine.fromPicture(await phone.read(await base64(jpg)));
+      if (/\p{L}{2}/u.test(words)) return check(words, null, true);
+      S.note = 'There are no words or QR codes to read in that picture. Type the message in above instead.';
+    } else S.image = jpg;
   } catch (e) { S.note = e.message === 'offline' ? 'The QR reader couldn’t load. Check your connection and try again.' : 'That picture couldn’t be opened. Try a screenshot, or a JPG or PNG.'; }
   render();
 }
@@ -259,7 +275,7 @@ function viewLocks() {
       <button class="btn ${fitted(l.id) ? '' : 'go'}" data-act="fit" data-v="${l.id}">${fitted(l.id) ? 'Take it off again' : 'Done, fit this lock'}</button></div></details>`).join('')}
     <p class="small" style="margin-top:16px" id="sync">${syncWords()}</p>`;
 }
-const syncWords = () => synced ? 'Saved privately to your Claude account, so your phone and computer show the same door.' : 'Saved in this browser only.';
+const syncWords = () => synced ? 'Saved privately to your Claude account, so your phone and computer show the same door.' : `Saved ${HERE} only.`;
 
 // ---------- On the phone right now ----------
 const ringFriend = () => S.friend ? `<a class="btn" href="tel:${esc(S.friend.tel.replace(/[^\d+]/g, ''))}">${PHONE}Ring ${esc(S.friend.name)}</a>` : '';
@@ -282,7 +298,7 @@ function viewCall() {
 function friendBox() {
   const f = S.friend;
   return `<section class="box"><h2>Your person to ring</h2>${f ? `<p>Ring ${esc(f.name)} before you pay anyone or share a code. Scams fall apart when you say them out loud.</p><div class="row">${ringFriend()}<button class="btn" data-act="unfriend">Change</button></div>`
-    : `<p>Pick someone you trust. They’ll be one tap away whenever a message or call feels wrong.</p><form id="friendform" class="two"><label class="q">Their name<input id="fname" autocomplete="off" maxlength="40" required></label><label class="q">Their phone number<input id="ftel" type="tel" autocomplete="off" maxlength="24" required></label><button class="btn go" type="submit">Save</button></form>${S.friendErr ? `<p class="out" role="alert">${esc(S.friendErr)}</p>` : ''}`}<p class="small">Kept in this browser only.</p></section>`;
+    : `<p>Pick someone you trust. They’ll be one tap away whenever a message or call feels wrong.</p><form id="friendform" class="two"><label class="q">Their name<input id="fname" autocomplete="off" maxlength="40" required></label><label class="q">Their phone number<input id="ftel" type="tel" autocomplete="off" maxlength="24" required></label><button class="btn go" type="submit">Save</button></form>${S.friendErr ? `<p class="out" role="alert">${esc(S.friendErr)}</p>` : ''}`}<p class="small">Kept ${HERE} only.</p></section>`;
 }
 const hhmm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 function numbers() {
@@ -306,7 +322,7 @@ function viewHelp() {
         <button class="btn ${d ? '' : 'go'}" data-act="did" data-i="${i}">${d ? 'Not done yet' : s.go ? 'None of these, next step' : 'Done, next step'}</button></div>` : ''}</div></li>`; }).join('')}</ol>
     <section class="box"><h2>Your record</h2><p>We’re noting the time of each step. Add names, numbers and amounts, but never passwords.</p>
       <label class="q" for="notes">What happened</label><textarea id="notes" placeholder="Who contacted you, what they asked for, how much, when">${esc(S.plan.notes || '')}</textarea>
-      <div class="row"><button class="btn" data-act="record">Copy my record</button><button class="btn" data-act="wipe">Delete it</button></div><p class="small">Kept in this browser only.</p></section>${numbers()}`;
+      <div class="row"><button class="btn" data-act="record">Copy my record</button><button class="btn" data-act="wipe">Delete it</button></div><p class="small">Kept ${HERE} only.</p></section>${numbers()}`;
 }
 function record() {
   const p = PLANS.find(x => x.id === S.plan.id), when = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -420,6 +436,7 @@ function start(old) {
   if (old?.text) { S.text = old.text; if (old.shown) S.result = Engine.analyse(old.text); }
   if (old?.game) S.game = old.game;
   go(location.hash.slice(1) || old?.view || 'check');
+  if (phone?.shared) receive(phone.shared);
   connect();
 }
 window.claude?.hot?.snapshot(() => ({ view: S.view, text: S.text, shown: !!S.result, game: S.game }));

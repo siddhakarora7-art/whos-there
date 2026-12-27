@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">Who’s There?</string>
+    <string name="check_text">Check with Who’s There?</string>
+    <string name="on_a_call">I’m on a call now</string>
+    <string name="get_help">Get help</string>
+    <color name="wall">#f6c6cc</color>
+    <style name="Theme.WhosThere" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wall</item>
+    </style>
+</resources>

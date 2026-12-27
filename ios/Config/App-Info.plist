@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>Who’s There?</string>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>NSCameraUsageDescription</key><string>So you can take a photo of a letter, poster or QR code you’re not sure about. It’s checked on your phone and isn’t sent anywhere.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key><false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key><string>Main</string>
+					<key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>call</string>
+			<key>UIApplicationShortcutItemTitle</key><string>I’m on a call now</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>phone.down.fill</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>help</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Get help</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>lifepreserver.fill</string>
+		</dict>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict><key>UIColorName</key><string>Wall</string></dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>
