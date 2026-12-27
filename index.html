@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who’s There?</title>
+<meta name="claude:search" content="A personal security helper for everyday people. Paste a suspicious message, email or link, or add a QR code, and a peephole in a painted front door opens to show who is really knocking: a wolf in disguise, a sheep, or fog. Also has a device safety checklist that fits locks to the door, one-tap help for when a scammer is on the phone, step-by-step recovery plans for when something has gone wrong, and a short practice game. Other names: scam checker, phishing checker, online safety guide.">
+<meta name="description" content="Not sure about a message, a link or a caller? Look through the peephole first. A free, friendly guide to spotting scams, locking up your devices and getting help when something goes wrong.">
+<meta property="og:title" content="Who’s There?">
+<meta property="og:description" content="Not sure about a message, a link or a caller? Look through the peephole first.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="name" href="#check">Who’s There?</a>
+  <nav aria-label="Main">
+    <a href="#check" data-tab="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>Check</a>
+    <a href="#locks" data-tab="locks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock up</a>
+    <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12v1"/></svg>Practice</a>
+    <a href="#help" data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2.5 20h19Z"/><path d="M12 10v4M12 17v.5"/></svg>Get help</a>
+  </nav>
+  <span class="host"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></span>
+</header>
+<main>
+  <div class="scene" id="scene"></div>
+  <div class="panel" id="panel"><h1>Someone’s knocking. Let’s see who it is.</h1><p>Paste a message, email or link you’re not sure about.</p></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="content.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
