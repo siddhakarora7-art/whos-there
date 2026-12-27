@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.MediaStore
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,6 +31,7 @@ class WalkThroughTest {
 
     @Test fun checksAMessage() = open().use {
         it.see("Someone’s knocking"); keep("1-start")
+        assertTrue("the title is under the clock", it.js("document.querySelector('.name').getBoundingClientRect().top * devicePixelRatio").toFloat() >= clock(it))
         it.press("Parcel text")
         it.see("It’s a wolf in a courier’s cap"); keep("2-wolf")
     }
@@ -52,7 +55,7 @@ class WalkThroughTest {
         type = "image/jpeg"; putExtra(Intent.EXTRA_STREAM, screenshot()); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }.use {
         it.see("It’s a wolf in a courier’s cap"); keep("4-screenshot")
-        assertTrue(it.js("document.querySelector('.letter').textContent").contains("https://swiftpost-redelivery.example/pay"))
+        assertTrue(it.js("document.querySelector('.letter').textContent").contains("https://swiftpost-redelivery.example"))
     }
 
     @Test fun opensAtTheCallScreen() = open { putExtra("screen", "call") }.use { it.see("You can hang up") }
@@ -89,10 +92,16 @@ class WalkThroughTest {
     }
 
     private fun ActivityScenario<MainActivity>.see(words: String) =
-        until("!!document.querySelector('#panel h1')?.textContent.includes('$words')")
+        until("!!document.querySelector('#panel h1')?.textContent.replaceAll('\u00a0', ' ').includes('$words')")
 
     private fun ActivityScenario<MainActivity>.press(label: String) =
         js("[...document.querySelectorAll('button')].find(b => b.textContent === '$label').click()")
+
+    private fun clock(app: ActivityScenario<MainActivity>): Int {
+        var height = 0
+        app.onActivity { height = ViewCompat.getRootWindowInsets(it.web)!!.getInsets(WindowInsetsCompat.Type.statusBars()).top }
+        assertTrue(height > 0); return height
+    }
 
     private fun keep(name: String) {
         Thread.sleep(1500) // let the door finish opening

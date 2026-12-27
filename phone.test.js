@@ -47,3 +47,12 @@ test('the page says where things are kept, wherever it runs', () => assert.doesN
 test('the privacy page is one tap away, and one tap back', () => {
   assert.match(read('app.js'), /href="privacy\.html"/); assert.ok(files().includes('privacy.html')); assert.match(read('privacy.html'), /class="name" href="index\.html"/);
 });
+test('slashes misread as the letter l are put right in links', () => {
+  assert.equal(fromPicture('or it will be returned: https:/l\nswiftpost-redelivery.top/pay'), 'or it will be returned: https://swiftpost-redelivery.top/pay');
+  for (const bad of ['https:/l', 'https:ll', 'https:l/', 'https:/I', 'https:/ /', 'https: //', 'https:/|']) assert.equal(fromPicture(`Pay at ${bad}post-fee.top/pay`), 'Pay at https://post-fee.top/pay', bad);
+  assert.equal(fromPicture('Pay at https://post-fee.toplpay now'), 'Pay at https://post-fee.top/pay now');
+  assert.equal(fromPicture('Pay at www.post-fee.comlpay'), 'Pay at www.post-fee.com/pay');
+});
+test('words and links that really have an l are left alone', () => {
+  for (const t of ['See https://www.example.com/hello', 'Call me at 5: lunch is on', 'https://hello.london/tickets', 'See https://shop.example/toplist']) assert.equal(fromPicture(t), t);
+});

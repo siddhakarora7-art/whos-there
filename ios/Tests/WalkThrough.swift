@@ -16,7 +16,7 @@ final class WalkThrough: XCTestCase {
 
     func testShowsEveryScreen() {
         app.launch()
-        tap("On a call with them now?"); see("You can hang up"); keep("3-call")
+        tap("On a call with them now?"); see("You can hang\u{A0}up"); keep("3-call")
         tap("Lock up"); see("Fit eight locks"); tap("Done, fit this lock"); see("1 of 8 locks fitted"); keep("4-locks")
         tap("Practice"); see("Would you open the door"); keep("5-practice")
         tap("Get help"); see("Take a breath"); keep("6-help")
@@ -57,7 +57,7 @@ final class WalkThrough: XCTestCase {
         icon.press(forDuration: 1.5)
         let call = home.buttons["I’m on a call now"]
         XCTAssert(call.waitForExistence(timeout: 10), home.debugDescription); call.tap()
-        see("You can hang up")
+        see("You can hang\u{A0}up")
     }
 
     // MARK: Helpers

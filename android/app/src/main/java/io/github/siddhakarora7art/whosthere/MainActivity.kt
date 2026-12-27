@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
     @Volatile private var shared: Future<JSONObject?>? = null
     private val background = Executors.newSingleThreadExecutor()
     private var chosen: ValueCallback<Array<Uri>>? = null
-    private var room = ""
+    /** Space taken by the clock and the bottom bar, in the page's own units. */
+    @Volatile private var room = "[0,0]"
 
     private val pick = registerForActivityResult(PickVisualMedia()) { uri ->
         chosen?.onReceiveValue(uri?.let { arrayOf(it) })
@@ -137,6 +138,8 @@ class MainActivity : ComponentActivity() {
     inner class Bridge {
         @JavascriptInterface fun shared(): String = (shared?.get()?.toString() ?: "null").also { shared = null }
 
+        @JavascriptInterface fun room(): String = room
+
         @JavascriptInterface fun copy(text: String) =
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.name), text))
 
@@ -189,7 +192,7 @@ class MainActivity : ComponentActivity() {
             return true
         }
 
-        override fun onPageFinished(view: WebView, url: String) = view.evaluateJavascript(room, null)
+        override fun onPageFinished(view: WebView, url: String) = tellRoom()
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = historyChanged()
     }
 
@@ -209,10 +212,12 @@ class MainActivity : ComponentActivity() {
         val dot = resources.displayMetrics.density
         val bottom = if (keyboard > 0) 0f else bars.bottom / dot
         view.setPadding(bars.left, 0, bars.right, keyboard)
-        room = "document.documentElement.style.setProperty('--st','${bars.top / dot}px');document.documentElement.style.setProperty('--sb','${bottom}px')"
-        web.evaluateJavascript(room, null)
+        room = "[${bars.top / dot},$bottom]"
+        tellRoom()
         WindowInsetsCompat.CONSUMED
     }
+
+    private fun tellRoom() = web.evaluateJavascript("window.phoneRoom?.(...$room)", null)
 
     private companion object {
         const val HOST = "appassets.androidplatform.net" // set aside by Google for pages that live inside an app

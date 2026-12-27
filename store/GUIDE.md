@@ -10,7 +10,7 @@ The words to paste in are in [listing.json](listing.json). The pictures are in t
 
 ## App Store
 
-1. Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/). It’s 99 USD a year.
+1. Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/). It’s 99 USD a year. Enrol as an **individual**, so you don’t need a company or a D-U-N-S number.
 2. Open `ios/WhosThere.xcodeproj` in Xcode. In **Settings → Accounts**, sign in with that Apple Account.
 3. Click **WhosThere** at the top of the file list. Under **Signing & Capabilities**, choose your team for both **WhosThere** and **WhosThereShare**.
 4. In [App Store Connect](https://appstoreconnect.apple.com), go to **Apps → + → New App**. Choose iOS and the app ID above, and paste the name from the listing. If the name is taken, try another; the name under the icon can stay the same.
@@ -20,7 +20,7 @@ The words to paste in are in [listing.json](listing.json). The pictures are in t
 
 ## Google Play
 
-1. Sign up for the [Play Console](https://play.google.com/console/signup). It’s 25 USD, once. You’ll need ID and an Android phone to prove you have one.
+1. Sign up for the [Play Console](https://play.google.com/console/signup). It’s 25 USD, once. Choose **Yourself**. You’ll need ID and an Android phone to prove you have one.
 2. Make your upload key by running `android/set-up-signing.sh` once in Terminal. You choose the password. **Keep a spare copy of the key file and the password.**
 3. On GitHub, open **Actions → Android app → Run workflow**. When it finishes, download **android-for-google-play** at the bottom of the run and unzip it.
 4. In the Play Console, choose **Create app**, then upload the `.aab` file to **Testing → Closed testing**.

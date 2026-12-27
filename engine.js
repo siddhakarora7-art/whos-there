@@ -559,7 +559,9 @@
   function fromPicture(words) {
     let out = '';
     for (const raw of String(words || '').split('\n')) {
-      const line = raw.trim();
+      // a slash is easily misread as l, I or |
+      const line = raw.trim().replace(/\b(https?) ?: ?[\/lI|] ?[\/lI|] ?/g, '$1://')
+        .replace(/((?:https?:\/\/|www\.)[\w.-]+\.(?:com|net|org|info|top|xyz|shop|site|online|link|click|live|vip|icu|app|biz|club|store))[lI|](?=[\w-]+(?:\s|$))/g, '$1/');
       if (!line || /^(?:\d{1,2}[:.]\d{2}(?: ?[ap]\.?m\.?)?|\d{1,3} ?%|[2-5]G\+?|LTE)$/i.test(line)) continue;
       const link = /(?:https?:\/\/|www\.)\S*$/i.exec(out)?.[0], next = line.split(/\s/)[0];
       const split = link && (/[-./_=&?%]$/.test(link) || /^[\w-]+(?:\.[a-z]{2,}|\/)/i.test(next));
