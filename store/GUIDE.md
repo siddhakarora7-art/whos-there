@@ -22,7 +22,7 @@ The words to paste in are in [listing.json](listing.json). The pictures are in t
 
 1. Sign up for the [Play Console](https://play.google.com/console/signup). It’s 25 USD, once. You’ll need ID and an Android phone to prove you have one.
 2. Make your upload key by running `android/set-up-signing.sh` once in Terminal. You choose the password. **Keep a spare copy of the key file and the password.**
-3. On GitHub, open **Actions → Phone apps → Run workflow**. When it finishes, download **android-for-google-play** at the bottom of the run and unzip it.
+3. On GitHub, open **Actions → Android app → Run workflow**. When it finishes, download **android-for-google-play** at the bottom of the run and unzip it.
 4. In the Play Console, choose **Create app**, then upload the `.aab` file to **Testing → Closed testing**.
 5. A new personal account has to keep [at least 12 testers opted in for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before Google lets the app go public. Start this first: it takes the longest.
 6. Add the pictures from `android`, `google-play-banner.png` and `../icon-512.png`, then apply for production access.

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Uses the app the way a person would, and keeps a picture of each screen.
-/// The pretend screenshot in test-files/parcel.jpg has to be in the simulator's Photos first (see .github/workflows/phones.yml).
+/// The pretend screenshot in test-files/parcel.jpg has to be in the simulator's Photos first (see .github/workflows/iphone.yml).
 final class WalkThrough: XCTestCase {
     private let app = XCUIApplication()
 

@@ -24,6 +24,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.annotation.WorkerThread
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.mlkit.vision.common.InputImage
@@ -32,14 +33,18 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 /** Shows the page, and does the few things for it that only the phone can do. */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
         private set
 
-    /** Something sent here from another app, until the page collects it. */
-    @Volatile private var shared: JSONObject? = null
+    /** Something sent here from another app, until the page collects it. Opened in the background, as pictures can be large. */
+    @Volatile private var shared: Future<JSONObject?>? = null
+    private val background = Executors.newSingleThreadExecutor()
     private var chosen: ValueCallback<Array<Uri>>? = null
     private var room = ""
 
@@ -52,7 +57,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) shared = readShared(intent)
+        if (savedInstanceState == null) collect(intent)
 
         web = WebView(this).apply {
             setBackgroundColor(getColor(R.color.wall))
@@ -83,18 +88,24 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.getStringExtra("screen")?.let { return web.evaluateJavascript("location.hash = '#' + ${JSONObject.quote(it)}", null) }
-        shared = readShared(intent) ?: return
-        web.evaluateJavascript("receive(JSON.parse(android.shared()))", null)
+        if (collect(intent)) web.evaluateJavascript("receive(JSON.parse(android.shared()))", null)
     }
 
     override fun onDestroy() {
         web.destroy()
+        background.shutdown()
         super.onDestroy()
     }
 
     // ---------- shared from another app ----------
 
-    private fun readShared(intent: Intent): JSONObject? = when (intent.action) {
+    private fun collect(intent: Intent): Boolean {
+        val sent = intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_PROCESS_TEXT
+        if (sent) shared = background.submit(Callable { readShared(intent) })
+        return sent
+    }
+
+    @WorkerThread private fun readShared(intent: Intent): JSONObject? = when (intent.action) {
         Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.let { JSONObject().put("text", it.toString()) }
         Intent.ACTION_SEND -> {
             @Suppress("DEPRECATION") val picture = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -106,7 +117,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The picture as a sensibly sized JPEG, in base64. */
-    private fun jpeg(uri: Uri): String? = try {
+    @WorkerThread private fun jpeg(uri: Uri): String? = try {
         val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             decoder.setTargetSampleSize(maxOf(1, maxOf(info.size.width, info.size.height) / 2800))
@@ -124,7 +135,7 @@ class MainActivity : ComponentActivity() {
     // ---------- what the page asks the phone to do ----------
 
     inner class Bridge {
-        @JavascriptInterface fun shared(): String = (shared?.toString() ?: "null").also { shared = null }
+        @JavascriptInterface fun shared(): String = (shared?.get()?.toString() ?: "null").also { shared = null }
 
         @JavascriptInterface fun copy(text: String) =
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.name), text))

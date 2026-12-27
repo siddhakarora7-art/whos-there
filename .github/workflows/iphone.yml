@@ -1,0 +1,38 @@
+# Builds the iPhone app and uses it on a simulated iPhone.
+name: iPhone app
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'store/**', 'store.test.js', 'android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test
+      - name: Build, and start a simulated iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name == "iPhone 17 Pro Max")][0].udid')
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id" &
+          xcodebuild build-for-testing -quiet -project ios/WhosThere.xcodeproj -scheme WhosThere -destination "id=$id" -derivedDataPath build
+          wait
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl addmedia "$id" test-files/parcel.jpg
+          xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+      - name: Use it like a person would
+        run: xcodebuild test-without-building -project ios/WhosThere.xcodeproj -scheme WhosThere -destination "id=$PHONE" -derivedDataPath build -resultBundlePath result.xcresult
+      - name: Keep the pictures
+        if: always()
+        run: xcrun xcresulttool export attachments --path result.xcresult --output-path pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: iphone-pictures, path: pictures }
