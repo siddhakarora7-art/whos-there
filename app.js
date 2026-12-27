@@ -139,15 +139,15 @@ function viewCheck() {
 
 // ---------- on the home screen: only on the website, since Claude keeps its own copy ----------
 const onWeb = !window.claude && 'serviceWorker' in navigator;
-let askInstall = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let askInstall = null, ready = false, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function installHtml() {
-  const w = installWords({ installed, inClaude: !onWeb, canAsk: !!askInstall, device: guessDevice() });
+  const w = installWords({ installed, inClaude: !onWeb, canAsk: !!askInstall, ready, device: guessDevice() });
   return w ? `<section class="box"><h2>Keep it on your ${/iphone|android/.test(guessDevice()) ? 'phone' : 'computer'}</h2><p>${w.text}</p>${w.button ? `<button class="btn go" data-act="install">${w.button}</button>` : ''}</section>` : '';
 }
 const paintInstall = () => { const el = $('#install'); if (el) el.innerHTML = installHtml(); };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); askInstall = e; paintInstall(); });
 addEventListener('appinstalled', () => { askInstall = null; installed = true; paintInstall(); toast('Installed. Look for the wolf.'); });
-if (onWeb) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (onWeb) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(() => { ready = true; paintInstall(); }); }
 
 // a message or picture shared from another app: read it once, then delete it
 async function collect() {

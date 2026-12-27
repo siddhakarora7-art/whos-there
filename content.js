@@ -237,8 +237,8 @@
   const local = (t, c) => { t = c === 'in' ? t.replace(/£(\d+)(\.\d+)?|\$(\d+)/g, (_, a, d, b) => '₹' + (+(a || b) * (d ? 49 : 25)).toLocaleString('en-IN')) : ['us', 'ca', 'au'].includes(c) ? t.replace(/£/g, '$') : t; return c === 'us' || c === 'ca' ? t.replace(/\bMum\b/g, 'Mom').replace(/\bGran\b/g, 'Grandma') : t; };
 
   // how to keep this on a phone or computer; null when there's nothing useful to offer
-  const installWords = ({ installed, inClaude, canAsk, device }) => installed || inClaude ? null
-    : canAsk ? { button: 'Install the app', text: device === 'android' ? 'It opens like any other app, even with no signal. You can also send it a message from another app’s Share menu.' : 'It opens in its own window, even with no connection.' }
+  const installWords = ({ installed, inClaude, canAsk, ready, device }) => installed || inClaude ? null
+    : canAsk && ready ? { button: 'Install the app', text: device === 'android' ? 'It opens like any other app, even with no signal. You can also send it a message from another app’s Share menu.' : 'It opens in its own window, even with no connection.' }
     : device === 'iphone' ? { text: 'In Safari, tap Share, then “Add to Home Screen”. If you can’t see Share, tap the three dots first. It then opens like any other app, even with no signal.' }
     : null;
   const api = { installWords, local, TYPES, EXAMPLES, DEVICES, LOCKS, PLANS, CALLS, COUNTRIES, PRACTICE, deal };

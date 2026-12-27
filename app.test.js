@@ -63,14 +63,15 @@ test('the install details are complete', () => {
 // ---------- how to put it on a phone ----------
 const { installWords } = require('./content.js');
 test('nothing is offered once it’s installed, or inside Claude', () => {
-  assert.equal(installWords({ installed: true, canAsk: true, device: 'android' }), null);
+  assert.equal(installWords({ installed: true, canAsk: true, ready: true, device: 'android' }), null);
   assert.equal(installWords({ inClaude: true, device: 'iphone' }), null);
 });
 test('a browser that can install gets a button, and only Android is promised the Share menu', () => {
-  const a = installWords({ canAsk: true, device: 'android' }), m = installWords({ canAsk: true, device: 'mac' });
+  const a = installWords({ canAsk: true, ready: true, device: 'android' }), m = installWords({ canAsk: true, ready: true, device: 'mac' });
   assert.ok(a.button && m.button); assert.match(a.text, /Share/); assert.doesNotMatch(m.text, /Share/);
 });
 test('an iPhone gets the steps, with no button that can’t work', () => {
   const i = installWords({ device: 'iphone' }); assert.ok(!i.button); assert.match(i.text, /Add to Home Screen/);
 });
 test('any other browser isn’t offered something it can’t do', () => assert.equal(installWords({ device: 'windows' }), null));
+test('no install button until the part that keeps shared messages on the phone is running', () => assert.equal(installWords({ canAsk: true, ready: false, device: 'android' }), null));
